@@ -1,0 +1,14 @@
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{lrrr}
+\toprule
+SNR (dB) & Pairs & Physicians & GPT-6.2 Sol \\
+\midrule
+$+13$ & 30 & 0.97 [0.06, 2.06] & 2.76 [0.76, 4.91] \\
+$+8$ & 32 & 1.29 [0.27, 2.77] & 4.12 [1.70, 6.94] \\
+$-2$ & 32 & 2.85 [1.24, 4.85] & 7.08 [4.15, 10.45] \\
+\bottomrule
+\end{tabular}
+\caption{Change in severity-weighted score $H$ from clean audio. Brackets give 95\% percentile intervals from 10,000 bootstrap draws of the 11 consultations. Each scorer uses the same pairs.}
+\label{tab:independent-H}
+\end{table}

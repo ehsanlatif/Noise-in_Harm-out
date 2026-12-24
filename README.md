@@ -163,3 +163,7 @@ paper; the raw annotations are not released here for privacy.
 - Deterministic decoding (greedy, temperature 0) is used for open-weights ASR;
   commercial APIs use provider defaults. See the paper's Methods for details.
 - A permissive open-source licence will be added for the camera-ready release.
+
+## TMLR revision results
+
+The [TMLR reproducibility bundle](reproducibility/tmlr/) contains the revised paired results, physician-audit summaries, and verification instructions. The results above document the historical analysis.
