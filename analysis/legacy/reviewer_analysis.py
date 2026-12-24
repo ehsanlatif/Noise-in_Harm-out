@@ -11,8 +11,8 @@ import numpy as np, pandas as pd
 warnings.filterwarnings("ignore")
 rng = np.random.default_rng(42)
 
-PAP = pd.read_csv("experiments/paper_subset.csv")
-FULL = pd.read_csv("experiments/full_dataset.csv")
+PAP = pd.read_csv("analysis/legacy/paper_subset.csv")
+FULL = pd.read_csv("analysis/legacy/full_dataset.csv")
 PAP["hi"] = PAP.N1 + PAP.N2            # high-severity (Tier 1+2)
 FULL["hi"] = FULL.N1 + FULL.N2
 SPEECH_ENVS = {"hospital_reception", "hospital_maternity_ward"}

@@ -7,9 +7,9 @@ each against the transcript for coverage (omission proxy) and unsupported conten
 (commissions), and compare A vs B.
 
 SETUP:  pip install anthropic ; export ANTHROPIC_API_KEY=...
-RUN:    python experiments/prompt_sensitivity.py --n 40 --model claude-opus-4-8 \
+RUN:    python analysis/legacy/prompt_sensitivity.py --n 40 --model claude-opus-4-8 \
             --transcripts generated_transcripts
-Outputs: experiments/out/prompt_sensitivity.csv and _summary.txt
+Outputs: analysis/generated/legacy/prompt_sensitivity.csv and _summary.txt
 Design note: this uses the TRANSCRIPT as the reference (an inclusive prompt cannot
 be penalised for adding transcript-supported facts), isolating the prompt's effect
 on omission vs commission counts. For the paper's gold-fact reference, swap the
@@ -52,7 +52,7 @@ def main():
     ap=argparse.ArgumentParser()
     ap.add_argument("--transcripts",default="generated_transcripts")
     ap.add_argument("--n",type=int,default=40); ap.add_argument("--model",default="claude-opus-4-8")
-    a=ap.parse_args(); os.makedirs("experiments/out",exist_ok=True)
+    a=ap.parse_args(); os.makedirs("analysis/generated/legacy",exist_ok=True)
     files=[f for f in glob.glob(os.path.join(a.transcripts,"**","*.txt"),recursive=True)]
     random.shuffle(files); files=files[:a.n]
     print(f"prompt-sensitivity on {len(files)} transcripts, model={a.model}")
@@ -69,7 +69,7 @@ def main():
             if cov is not None and ref: rec[f"{tag}_omit"]=ref-cov
         rows.append(rec)
         if i%5==0: print(f"  {i}/{len(files)}")
-    with open("experiments/out/prompt_sensitivity.csv","w",newline="") as fh:
+    with open("analysis/generated/legacy/prompt_sensitivity.csv","w",newline="") as fh:
         w=csv.DictWriter(fh,fieldnames=sorted({k for r in rows for k in r})); w.writeheader(); w.writerows(rows)
     def mean(k):
         v=[r[k] for r in rows if isinstance(r.get(k),(int,float))]; return st.mean(v) if v else float("nan")
@@ -79,6 +79,6 @@ def main():
        "Interpretation: if INCLUSIVE sharply cuts omissions with few added commissions, omission\n"
        "dominance is partly prompt-induced (report as a caveat); if omissions stay high, it is a\n"
        "pipeline property (strengthens the claim).")
-    print("\n"+s); open("experiments/out/prompt_sensitivity_summary.txt","w").write(s)
+    print("\n"+s); open("analysis/generated/legacy/prompt_sensitivity_summary.txt","w").write(s)
 
 if __name__=="__main__": main()

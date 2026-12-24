@@ -210,9 +210,9 @@ def build_tables(effects,levels,pairs,composition,shares,folder):
           "Change (pp)","Share of added errors (\\%)"],data)
 
 
-def run(directory):
-    plots,tables=directory/"figures",directory/"tables"
-    plots.mkdir(exist_ok=True)
+def run(directory, output):
+    plots,tables=output/"figures",output/"tables"
+    plots.mkdir(parents=True, exist_ok=True)
     tables.mkdir(exist_ok=True)
 
     def read(name):
@@ -232,5 +232,8 @@ def run(directory):
 
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--directory",type=Path,default=Path(__file__).resolve().parent/"primary")
-    run(p.parse_args().directory)
+    root = Path(__file__).resolve().parent
+    p.add_argument("--directory", type=Path, default=root / "paired_results")
+    p.add_argument("--output", type=Path, default=root / "generated")
+    args = p.parse_args()
+    run(args.directory, args.output)

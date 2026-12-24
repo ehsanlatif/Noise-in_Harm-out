@@ -12,13 +12,13 @@ SETUP (your machine, your key):
     pip install anthropic pandas
     export ANTHROPIC_API_KEY=sk-ant-...          # your key; never commit it
 RUN (all errors):
-    python experiments/cross_family_judge.py --provider anthropic \
+    python analysis/legacy/cross_family_judge.py --provider anthropic \
         --model claude-opus-4-8 --results results
     # quick smoke test on 200 errors:  add  --limit 200
 Google option:  pip install google-genai ; export GOOGLE_API_KEY=... ;
     --provider google --model gemini-3.1-pro
-Outputs: experiments/out/crossjudge_<provider>.csv (per-error tiers) and
-         experiments/out/crossjudge_<provider>_summary.txt
+Outputs: analysis/generated/legacy/crossjudge_<provider>.csv (per-error tiers) and
+         analysis/generated/legacy/crossjudge_<provider>_summary.txt
 """
 import os, glob, json, argparse, collections, time, re, sys
 import numpy as np, pandas as pd
@@ -108,8 +108,8 @@ def main():
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--batch", type=int, default=20)
     a = ap.parse_args()
-    os.makedirs("experiments/out", exist_ok=True)
-    outcsv = f"experiments/out/crossjudge_{a.provider}.csv"
+    os.makedirs("analysis/generated/legacy", exist_ok=True)
+    outcsv = f"analysis/generated/legacy/crossjudge_{a.provider}.csv"
 
     errs = load_errors(a.results)
     if a.limit: errs = errs[:a.limit]
@@ -152,7 +152,7 @@ def main():
     lines.append("(paper Table 4, GPT-5.2 judge: GPT-5.2 lowest at 10.8. "
                  "If the winner changes/compresses, caveat or cut Table 4.)")
     summary = "\n".join(lines); print("\n"+summary)
-    open(f"experiments/out/crossjudge_{a.provider}_summary.txt","w").write(summary)
+    open(f"analysis/generated/legacy/crossjudge_{a.provider}_summary.txt","w").write(summary)
 
 if __name__ == "__main__":
     main()

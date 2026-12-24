@@ -1,4 +1,4 @@
-"""Recompute the released primary and physician-subset H estimates."""
+"""Recompute the released severity-weighted paired estimates."""
 from pathlib import Path
 import random
 
@@ -21,8 +21,8 @@ def verify_interval(values, draws, reported):
 
 
 def primary():
-    raw = load("primary/consultation_effects.csv").query("metric == 'H'")
-    expected = load("primary/paired_effects.csv").query("view == 'primary' and metric == 'H'")
+    raw = load("paired_results/consultation_effects.csv").query("metric == 'H'")
+    expected = load("paired_results/paired_effects.csv").query("view == 'primary' and metric == 'H'")
     draws = np.random.default_rng(42).integers(0, 11, size=(10000, 11))
     for snr in SNRS:
         cases = raw.query("snr == @snr").pivot(index="consult", columns="scorer", values="delta").sort_index()
@@ -52,8 +52,8 @@ def physician_pairs():
 
 
 def extended():
-    raw = load("automated_extended/consultation_effects.csv").query("metric == 'H'")
-    expected = load("automated_extended/paired_effects.csv").query("metric == 'H'")
+    raw = load("model_comparison/consultation_effects.csv").query("metric == 'H'")
+    expected = load("model_comparison/paired_effects.csv").query("metric == 'H'")
     draws = np.random.default_rng(42).integers(0, 11, size=(10000, 11))
     for row in expected.itertuples(index=False):
         values = raw.loc[raw.snr.eq(row.snr) & raw.grader.eq(row.grader)].sort_values("consult").delta

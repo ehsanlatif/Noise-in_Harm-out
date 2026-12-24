@@ -15,7 +15,7 @@ REFERENCE RTTM (build once from PriMock57's separated channels):
 HYPOTHESIS RTTM: your pyannote.audio diarization output per (asr,env,snr) run
   (already produced by the pipeline; see asr/pyannote_textgrid / results RTTMs).
 
-RUN:  python experiments/diarization_der.py --ref REF_RTTM_DIR --hyp HYP_RTTM_DIR --collar 0.25
+RUN:  python analysis/legacy/diarization_der.py --ref REF_RTTM_DIR --hyp HYP_RTTM_DIR --collar 0.25
 Outputs: per-file DER and a macro/micro summary; group by SNR/environment via
 filename to report DER as a function of noise (the key table for the paper).
 """
