@@ -107,7 +107,7 @@ def taxonomy(levels,effects,folder):
     for (m,s),shift in zip(series.items(),[-0.08,0,0.08]):
         frame=effects.query("scorer == 'sol' and metric == @m").set_index("snr").loc[NOISY]
         plot_intervals(ax,frame,np.arange(3)+shift,s)
-    ax.set_ylabel("Paired change versus clean (errors per note)")
+    ax.set_ylabel("Paired change versus clean (errors per extract)")
     ax.set_title("A   Error counts",loc="left",fontsize=11,fontweight="semibold")
     ax.axhline(0,color="#708088",lw=0.85)
     categorical_axis(ax,NOISY)
@@ -147,7 +147,7 @@ def availability_plot(availability,folder):
     ax.axhline(100,color="#708088",lw=0.85)
     categorical_axis(ax,ALL)
     ax.set_ylabel("Nonempty extracts (%)")
-    ax.set_title("Archived extract availability",loc="left",fontsize=12,fontweight="semibold")
+    ax.set_title("Fact extract availability",loc="left",fontsize=12,fontweight="semibold")
     ax.legend(loc="lower left",fontsize=8.5,ncol=3)
     export(fig,folder,"extract_availability")
 
@@ -210,6 +210,41 @@ def build_tables(effects,levels,pairs,composition,shares,folder):
           "Change (pp)","Share of added errors (\\%)"],data)
 
 
+def build_audit_tables(audit, folder):
+    graders = ["GPT-6.2 Sol", "Claude Opus 4.6"]
+    contrasts = pd.read_csv(audit / "paired_noise_contrasts.csv", dtype={"noise_snr_db": str})
+    weighted = contrasts.query("metric == 'harm_weighted'").set_index(["noise_snr_db", "comparison"])
+    paired_rows = []
+    for snr in NOISY:
+        estimates = weighted.loc[snr].loc[["Adjudicated physicians", *graders]]
+        intervals = [f"{r.mean_paired_change:.2f} [{r.ci95_low:.2f}, {r.ci95_high:.2f}]"
+                     for r in estimates.itertuples()]
+        paired_rows.append([tex_snr(snr), str(estimates.paired_extracts.iloc[0]), *intervals])
+    table(folder / "independent-H.tex", ["SNR (dB)", "Pairs", "Physicians", *graders], paired_rows)
+
+    detection = pd.read_csv(audit / "class_counts_and_detection.csv").set_index(["error_class", "model"])
+    classes = {"omission": "Omission", "contradiction": "Contradiction",
+               "unsupported_addition": "Unsupported addition", "any_error": "All errors",
+               "tier_1_or_2": "Tier 1 or 2"}
+    detection_rows = []
+    for key, label in classes.items():
+        rows = detection.loc[key].loc[graders]
+        detection_rows.append([label, str(rows.physician_event_count.iloc[0]),
+                               *rows.automated_event_count.astype(str),
+                               *(f"{value:.1%}".replace("%", r"\%") for value in rows.observed_extract_agreement)])
+    table(folder / "physician-detection.tex",
+          ["Error class", "Phys. events", "Sol events", "Claude events", "Sol agree.", "Claude agree."],
+          detection_rows)
+
+    tiers = pd.read_csv(audit / "joint_tier_agreement.csv").set_index("model").loc[graders]
+    tier_rows = [[model, f"{r.jointly_graded_matched_errors:.0f}", f"{r.exact_tier_count:.0f}",
+                  f"{r.within_one_tier_count:.0f}", f"{r.quadratic_weighted_kappa:.3f}"]
+                 for model, r in tiers.iterrows()]
+    table(folder / "physician-tiers.tex",
+          ["Grader", "Matched errors", "Exact tier", "Within one tier", r"Weighted $\kappa$"],
+          tier_rows)
+
+
 def run(directory, output):
     plots,tables=output/"figures",output/"tables"
     plots.mkdir(parents=True, exist_ok=True)
@@ -227,6 +262,7 @@ def run(directory, output):
     availability_plot(read("extract_availability_by_scribe"),plots)
     build_tables(effects,levels,read("pair_coverage"),read("omission_composition"),
                  read("share_of_added_errors"),tables)
+    build_audit_tables(Path(__file__).resolve().parent / "physician_audit", tables)
     print(f"Exported {len(list(plots.glob('*.pdf')))} figures (PDF, SVG, PNG) and {len(list(tables.glob('*.tex')))} LaTeX tables.")
 
 

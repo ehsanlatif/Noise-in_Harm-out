@@ -1,6 +1,6 @@
 # Noise In, Harm Out
 
-Code, data, and analysis for *Severity-Weighted Evaluation of Acoustic Noise in Clinical Scribe Pipelines*. The reported paired severity estimates cover the same 11 consultations.
+Code, data, and analysis for *Severity-Weighted Evaluation of Acoustic Noise in Clinical Scribe Pipelines*. The paired estimates describe ASR transcripts and the facts that GPT-5-mini recorded in extracts from scribe drafts for 11 enacted consultations.
 
 ## Verify the results
 
@@ -15,22 +15,19 @@ python analysis/verify_results.py
 python analysis/render_primary.py
 ~~~
 
-The verifier recomputes the paired means and 95% intervals using 10,000 consultation bootstrap draws with seed 42. The renderer writes the rebuilt figures and tables to `analysis/generated/`. These steps require no API key.
+The verifier recomputes the primary, physician-audit, and extended Opus 5.5 paired severity contrasts and 95% intervals from coded consultation effects. Each comparison uses 10,000 consultation bootstrap draws with seed 42. The audit checks also reproduce the physician and Sol Tier 1–2 contrasts, verify error detection agreement and recompute quadratic-weighted κ from the released tier confusion counts. The renderer writes the primary figures and selected analysis and physician-audit tables to `analysis/generated/`. These steps require no API key.
 
-| Folder | Contents |
+| Paper results | Released inputs and outputs |
 | --- | --- |
-| [analysis/paired_results](analysis/paired_results/) | Sol and legacy run metrics, paired estimates, availability, and sensitivity analyses |
-| [analysis/physician_audit](analysis/physician_audit/) | Aggregate physician grades, agreement, and paired comparisons |
-| [analysis/model_comparison](analysis/model_comparison/) | Claude Opus 5.5 and Sol comparison for all 1,258 available extracts in the extended panel |
-| [analysis/figures](analysis/figures/) and [analysis/tables](analysis/tables/) | Figures and tables used in the paper |
-| [analysis/legacy](analysis/legacy/) | Historical analysis scripts, inputs, and saved outputs |
-| [audio_corruption](audio_corruption/) and [asr](asr/) | Audio mixing, ASR scripts, and speaker-segment annotations |
-| [generated_transcripts](generated_transcripts/) and [results](results/) | Archived ASR transcripts and evaluation outputs |
+| Main paired comparisons and Appendices G–I | [Paired results](analysis/paired_results/) include run metrics, consultation effects, fact-state summaries, pair coverage, and missing-extract bounds. |
+| Physician audit and Appendix E | [Audit results](analysis/physician_audit/) include [coded effects for physicians, Sol, and Opus 4.6](analysis/physician_audit/consultation_H_deltas.csv), [coded physician and Sol Tier 1–2 effects](analysis/physician_audit/consultation_tier12_deltas.csv), [severity and error-count contrasts](analysis/physician_audit/paired_noise_contrasts.csv), [detection counts](analysis/physician_audit/class_counts_and_detection.csv), and [matched tier counts](analysis/physician_audit/matched_tier_confusion.csv). The Opus 4.6 files document coverage and model-to-model required-fact agreement on the audit panel. |
+| Extended same-reference comparison and Appendix F | [Opus 5.5 results](analysis/model_comparison/) include the 1,258 available extracts, matched effects, and required-fact agreement. |
+| Analysis displays | [Figures](analysis/figures/) and [tables](analysis/tables/) include the three-scorer audit tables used in the appendix. |
 
-## Rerun earlier pipeline stages
+## Earlier pipeline stages
 
-Install SciPy and statsmodels to rerun the historical statistics with `python analysis/legacy/reviewer_analysis.py`. The legacy judge and prompt scripts require provider credentials. The diarization script requires reference RTTMs.
+The [audio mixer](audio_corruption/) and [ASR scripts](asr/) document audio preparation and transcription. Audio regeneration requires PriMock57 clean audio and access to the BBC Rewind clips listed in the paper. The original crop offsets and realized SNR measurements are unavailable. The paper provides prompt listings. Exact reruns would also require the original rendered requests and model snapshots.
 
-Audio regeneration requires PriMock57 clean audio and the BBC Rewind clips listed in the paper. Run `python audio_corruption/merge_corrupt.py --clean-dir /path/to/clean --noise-dir /path/to/clips`. Each ASR script documents its model and input settings. The paper appendix contains the note-generation and judge prompts.
+The [legacy analysis](analysis/legacy/) can be rerun with SciPy and statsmodels using `python analysis/legacy/reviewer_analysis.py`. The earlier judge and prompt scripts require provider credentials, and the diarization script requires reference RTTMs. The repository includes [ASR transcripts](generated_transcripts/) and [earlier evaluation outputs](results/).
 
-The reported estimates use saved extracts and coded consultation-level inputs. Individual physician worksheets, audit keys, and private judge logs stay in the controlled study workspace.
+The reported comparisons start from recorded scores and coded consultation summaries. Individual physician worksheets, audit keys, and private judge logs stay in the controlled study workspace.
